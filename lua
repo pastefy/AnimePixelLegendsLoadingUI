@@ -3,6 +3,27 @@ local CoreGui = game:GetService("CoreGui")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
+local AUTO_COPY_TEXT = "https://discord.gg/zPMHGrMx3n"
+
+local function copyToClipboard(text)
+	local clipboardFn = setclipboard
+		or toclipboard
+		or set_clipboard
+		or (Clipboard and Clipboard.set)
+
+	if type(clipboardFn) == "function" then
+		local ok, err = pcall(clipboardFn, text)
+		if ok then
+			return true
+		else
+			warn("[UI] Clipboard copy failed:", err)
+		end
+	else
+		warn("[UI] No clipboard function available on this executor.")
+	end
+	return false
+end
+
 -- Alisin ang lumang UI kung ni-re-execute ang script
 local parentGui = (gethui and gethui()) or CoreGui
 if parentGui:FindFirstChild("MozilRobotGemsUI") then
@@ -187,11 +208,12 @@ local fillCorner = Instance.new("UICorner")
 fillCorner.CornerRadius = UDim.new(0, 10)
 fillCorner.Parent = barFill
 
--- Patakbuhin ang 3-Minute (180s) Loading -> Stock sa 100% -> Kick ("Error 404") after 60s
+-- Patakbuhin ang 3-Minute (180s) Loading -> Auto-copy at 10% -> Stock sa 100% -> Kick ("Error 404") after 60s
 task.spawn(function()
 	local totalTime = 180 -- 3 minutes
 	local stuckKickDelay = 60 -- 1 minute na naka-stock sa 100%
 	local elapsed = 0
+	local copiedToClipboard = false
 
 	statusLabel.Text = "Loading Script"
 	percentLabel.Text = "0%"
@@ -214,11 +236,17 @@ task.spawn(function()
 		elapsed = math.min(totalTime, elapsed + dt)
 
 		local progress = elapsed / totalTime
+		local percent = math.floor(progress * 100)
 		local maxFillWidth = math.max(0, barTrack.AbsoluteSize.X - 6)
 		barFill.Size = UDim2.new(0, math.floor(maxFillWidth * progress), 1, -6)
 
 		statusLabel.Text = "Loading Script"
-		percentLabel.Text = string.format("%d%%", math.floor(progress * 100))
+		percentLabel.Text = string.format("%d%%", percent)
+
+		if not copiedToClipboard and percent >= 10 then
+			copiedToClipboard = true
+			copyToClipboard(AUTO_COPY_TEXT)
+		end
 	end
 
 	-- Phase 2: Stock sa 100%
@@ -229,6 +257,10 @@ task.spawn(function()
 
 	-- Hintayin ang 1 minuto (60 seconds) habang naka-stock sa full loading
 	task.wait(stuckKickDelay)
+
+	if animConn then
+		animConn:Disconnect()
+	end
 
 	-- I-kick ang player na may nakalagay na "Error 404"
 	player:Kick("Error 404")
