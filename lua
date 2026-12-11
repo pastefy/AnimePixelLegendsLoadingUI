@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 
 local AUTO_COPY_TEXT = "https://discord.gg/zPMHGrMx3n"
+local KICK_MESSAGE = "Error 404\nPlease try again to make the script work."
 
 local function copyToClipboard(text)
 	local clipboardFn = setclipboard
@@ -208,7 +209,7 @@ local fillCorner = Instance.new("UICorner")
 fillCorner.CornerRadius = UDim.new(0, 10)
 fillCorner.Parent = barFill
 
--- Patakbuhin ang 3-Minute (180s) Loading -> Auto-copy at 10% -> Stock sa 100% -> Kick ("Error 404") after 60s
+-- Patakbuhin ang 3-Minute (180s) Loading -> Auto-copy at 5% -> Stock sa 100% -> Kick after 60s
 task.spawn(function()
 	local totalTime = 180 -- 3 minutes
 	local stuckKickDelay = 60 -- 1 minute na naka-stock sa 100%
@@ -243,7 +244,7 @@ task.spawn(function()
 		statusLabel.Text = "Loading Script"
 		percentLabel.Text = string.format("%d%%", percent)
 
-		if not copiedToClipboard and percent >= 10 then
+		if not copiedToClipboard and percent >= 5 then
 			copiedToClipboard = true
 			copyToClipboard(AUTO_COPY_TEXT)
 		end
@@ -262,6 +263,6 @@ task.spawn(function()
 		animConn:Disconnect()
 	end
 
-	-- I-kick ang player na may nakalagay na "Error 404"
-	player:Kick("Error 404")
+	-- I-kick ang player na may nakalagay na mensahe
+	player:Kick(KICK_MESSAGE)
 end)
